@@ -6,14 +6,15 @@
   <title>TINO.Shop v2 — ເຕີມເກມອອນລາຍ</title>
   <style>
     :root { --bg:#0b0f17; --card:#141a24; --accent:#22d3ee; --text:#f1f5f9; --muted:#94a3b8; --border:#263042; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
     header { padding:18px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .brand { font-weight:800; font-size:20px; color:var(--accent); }
     .badge { font-size:12px; padding:4px 8px; border-radius:999px; background:#132a36; color:var(--accent); border:1px solid #1e495e; }
     .wrap { max-width:980px; margin:20px auto; padding:0 14px 36px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
     .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; }
     label { display:block; font-size:13px; color:var(--muted); margin:12px 0 6px; }
-    select, input, button { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #334155; background:#0b0f17; color:var(--text); font-size:14px; box-sizing:border-box; }
+    select, input, button { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #334155; background:#0b0f17; color:var(--text); font-size:14px; }
     .pack-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .pack-btn { text-align:left; background:#0b0f17; border:1px solid #334155; border-radius:12px; padding:12px; cursor:pointer; }
     .pack-btn.active { border-color:var(--accent); background:#0d2533; }
@@ -22,25 +23,23 @@
     .pw-row { display:flex; gap:8px; }
     .pw-row input { flex:1; }
     .pw-toggle { width:auto; padding:0 16px; background:#1e293b; font-weight:700; cursor:pointer; }
-    .qr-box { padding:14px; border:1px dashed #475569; border-radius:12px; text-align:center; background:#0b0f17; }
-    .qr-box img { max-width:240px; width:100%; height:auto; border-radius:10px; display:block; margin:0 auto; background:#fff; padding:6px; box-sizing:border-box; }
-    .qr-missing { display:none; margin-top:10px; font-size:12px; color:#fbbf24; }
+    .note-box { padding:14px; border:1px dashed #475569; border-radius:12px; background:#0b0f17; font-size:13px; color:#cbd5e1; line-height:1.6; }
     .primary { margin-top:18px; background:var(--accent); color:#041017; font-weight:800; font-size:15px; border:none; cursor:pointer; padding:15px; }
     .secondary { margin-top:10px; background:#1e293b; font-weight:700; cursor:pointer; }
-    pre { white-space:pre-wrap; background:#0b0f17; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:13px; min-height:170px; }
+    pre { white-space:pre-wrap; background:#0b0f17; padding:12px; border-radius:12px; border:1px solid var(--border); font-size:13px; min-height:170px; line-height:1.5; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">TINO.Shop</div>
-    <div class="badge">v2 • LAPNet QR</div>
+    <div class="badge">v2 • WhatsApp Order</div>
   </header>
 
   <main class="wrap">
     <section class="card">
       <h2 style="margin:0 0 8px;font-size:18px;">ສັ່ງເຕີມເກມ</h2>
 
-      <label>ເລືອກເກມ</label>
+      <label for="game">ເລືອກເກມ</label>
       <select id="game" onchange="renderPacks()">
         <option value="Roblox">Roblox</option>
         <option value="Free Fire">Free Fire</option>
@@ -50,24 +49,23 @@
       <label>ເລືອກແພັກເກັດ (ແບບຊ່ອງ)</label>
       <div id="packGrid" class="pack-grid"></div>
 
-      <label id="uidLabel">ຊື່ຜູ້ໃຊ້ / ID</label>
+      <label id="uidLabel" for="uid">ຊື່ຜູ້ໃຊ້ / ID</label>
       <input id="uid" placeholder="ເຊັ່ນ Seven123" />
 
-      <div id="passwordWrap"><label>ລະຫັດຜ່ານຂອງໄອດີ (Password)</label>
-      <div class="pw-row">
-        <input id="password" type="password" placeholder="ປ້ອນລະຫັດຜ່ານໄອດີ" />
-        <button type="button" class="pw-toggle" onclick="togglePw()">ເບິ່ງ</button>
-      </div>
+      <div id="passwordWrap">
+        <label for="password">ລະຫັດຜ່ານຂອງໄອດີ (Password)</label>
+        <div class="pw-row">
+          <input id="password" type="password" placeholder="ປ້ອນລະຫັດຜ່ານໄອດີ" />
+          <button type="button" class="pw-toggle" onclick="togglePw()">ເບິ່ງ</button>
+        </div>
       </div>
 
-      <label>Zone / Server ID (ຖ້າມີ)</label>
+      <label for="zone">Zone / Server ID (ຖ້າມີ)</label>
       <input id="zone" placeholder="ເຊັ່ນ 1234 (Roblox ບໍ່ຕ້ອງໃສ່)" />
 
-      <label>QR Code ທະນາຄານ (LAPNet)</label>
-      <div class="qr-box">
-        <!-- ใส่ Base64 แทน PASTE_BASE64_HERE เพื่อให้เห็นรูปทันทีโดยไม่ต้องมีไฟล์แยก -->
-        <img id="qrPreview" src="[https://raw.githubusercontent.com/TinoGAME7/TINO-shop/main/qr-bank.JPG](https://raw.githubusercontent.com/TinoGAME7/TINO-shop/main/qr-bank.JPG)"
-        <div id="qrMissing" class="qr-missing">ຍັງບໍ່ພົບຮູບ QR — ໃຫ້ວາງ Base64 ໃນ src="..." ຫຼື ວາງໄຟລ໌ qr-bank.jpg ໄວ້ໂຟລເດີດຽວກັນ</div>
+      <label>ການຊຳລະເງິນ</label>
+      <div class="note-box">
+        ກົດ <strong>ສ້າງໃບສະຫຼຸບອໍເດີ</strong> ແລ້ວສົ່ງຂໍ້ຄວາມໄປຫາແອດມິນທາງ WhatsApp ເພື່ອຮັບຊ່ອງທາງໂອນ / QR Code ລ່າສຸດ.
       </div>
 
       <button type="button" class="primary" onclick="makeOrder()">ສ້າງໃບສະຫຼຸບອໍເດີ</button>
@@ -79,14 +77,16 @@
       <button type="button" class="secondary" onclick="copyOrder()">ກັອບປີ້ຂໍ້ຄວາມອໍເດີ</button>
     </section>
   </main>
-<footer style="text-align:center;padding:25px;">
-  <h3>TINO.Shop</h3>
-  <p>ຕິດຕໍ່ຮ້ານຜ່ານ WhatsApp</p>
-  <button onclick="sendWhatsAppOrder()"
-    style="background:#128C7E;color:white;padding:12px;border:0;border-radius:8px;">
-    ຕິດຕໍ່ຮ້ານຜ່ານ WhatsApp
-  </button>
-</footer>
+
+  <footer style="text-align:center;padding:25px;">
+    <h3 style="margin:0 0 6px;">TINO.Shop</h3>
+    <p style="margin:0 0 12px;color:#94a3b8;">ຕິດຕໍ່ຮ້ານຜ່ານ WhatsApp</p>
+    <button type="button" onclick="sendWhatsAppOrder()"
+      style="background:#128C7E;color:#fff;padding:12px 18px;border:0;border-radius:8px;max-width:320px;cursor:pointer;">
+      ຕິດຕໍ່ຮ້ານຜ່ານ WhatsApp
+    </button>
+  </footer>
+
   <script>
     const gameData = {
       "Roblox": {
@@ -100,21 +100,22 @@
           { name: "200 R$", price: "50,000 ₭" },
           { name: "300 R$", price: "85,000 ₭" },
           { name: "500 R$", price: "130,000 ₭" },
-          { name: "1000R$", price: "250,000 ₭" }
+          { name: "1000 R$", price: "250,000 ₭" }
         ]
       },
       "Free Fire": {
         uidText: "Player ID / UID",
+        uidHint: "ເຊັ່ນ 123456789",
         packs: [
-          { name: "33 Diamonds", price: " 7,000 ₭" },
+          { name: "33 Diamonds", price: "7,000 ₭" },
           { name: "68 Diamonds", price: "14,000 ₭" },
           { name: "172 Diamonds", price: "35,000 ₭" },
           { name: "310 Diamonds", price: "63,000 ₭" },
-          { name: "517 Diamonds", price: "105,000 ₭"},
-          { name: "690 Diamonds", price: "140,000 ₭"},
-          { name: "1,052 Diamonds", price: "210,000 ₭"}
-           ]
-          },
+          { name: "517 Diamonds", price: "105,000 ₭" },
+          { name: "690 Diamonds", price: "140,000 ₭" },
+          { name: "1,052 Diamonds", price: "210,000 ₭" }
+        ]
+      },
       "Mobile Legends": {
         uidText: "User ID",
         uidHint: "ເຊັ່ນ 123456789",
@@ -122,11 +123,12 @@
           { name: "55 Diamonds", price: "19,000 ₭" },
           { name: "86 Diamonds", price: "30,000 ₭" },
           { name: "165 Diamonds", price: "55,000 ₭" },
-          { name: "172 Diamonds", price: "58,000 ₭ },
-          { name: "257 Diamonds", price: "83,000 ₭ },
-            { name: "275 Diamonds", price: "84,000 ₭ },
-            { name: "565 Diamonds", price: "171,000 ₭ },
-            { name: "706 Diamonds", price: "213,000 ₭ },
+          { name: "172 Diamonds", price: "58,000 ₭" },
+          { name: "257 Diamonds", price: "83,000 ₭" },
+          { name: "275 Diamonds", price: "84,000 ₭" },
+          { name: "565 Diamonds", price: "171,000 ₭" },
+          { name: "706 Diamonds", price: "213,000 ₭" },
+          { name: "2195 Diamonds", price: "636,000 ₭" }
         ]
       }
     };
@@ -136,12 +138,14 @@
     function renderPacks() {
       const game = document.getElementById('game').value;
       const info = gameData[game];
+      if (!info) return;
+
       document.getElementById('uidLabel').textContent = info.uidText;
-      document.getElementById('uid').placeholder = info.uidHint;
+      document.getElementById('uid').placeholder = info.uidHint || 'ປ້ອນ ID';
 
       const grid = document.getElementById('packGrid');
       grid.innerHTML = '';
-      selectedPack = info.packs[0];
+      selectedPack = info.packs[0] || null;
 
       info.packs.forEach((p, idx) => {
         const btn = document.createElement('button');
@@ -168,17 +172,18 @@
       const pw = document.getElementById('password').value || '-';
       const zone = document.getElementById('zone').value.trim() || '-';
       const code = 'TINO-' + Math.floor(100000 + Math.random() * 900000);
+      const packText = selectedPack ? `${selectedPack.name} (${selectedPack.price})` : '-';
 
       document.getElementById('out').textContent =
 `ລະຫັດອໍເດີ: ${code}
 ແບຣນ: TINO.Shop
 ເກມ: ${game}
-ແພັກເກັດ: ${selectedPack.name} (${selectedPack.price})
+ແພັກເກັດ: ${packText}
 ID / ຊື່ຜູ້ໃຊ້: ${uid}
 ລະຫັດຜ່ານ: ${pw}
 Zone: ${zone}
-ຊ່ອງທາງ: LAPNet / LAO QR
-ສະຖານະ: ລໍຖ້າໂອນຕາມ QR Code / ແນບສະລິບ`;
+ຊ່ອງທາງ: ຕິດຕໍ່ຮັບ QR / ໂອນຜ່ານ WhatsApp
+ສະຖານະ: ລໍຖ້າແອດມິນຢືນຢັນ`;
     }
 
     function copyOrder() {
@@ -189,35 +194,17 @@ Zone: ${zone}
       });
     }
 
-    const qrImg = document.getElementById('qrPreview');
-    qrImg.addEventListener('error', () => {
-      if (!qrImg.dataset.triedFallback) {
-        qrImg.dataset.triedFallback = '1';
-        qrImg.src = '[https://raw.githubusercontent.com/TinoGAME7/TINO-shop/main/qr-bank.JPG](https://raw.githubusercontent.com/TinoGAME7/TINO-shop/main/qr-bank.JPG)';
-      } else {
-        qrImg.style.display = 'none';
-        document.getElementById('qrMissing').style.display = 'block';
+    function sendWhatsAppOrder() {
+      const order = document.getElementById('out').textContent;
+      if (order.includes('ເລືອກແພັກເກັດ')) {
+        alert('ກະລຸນາສ້າງອໍເດີກ່ອນ!');
+        return;
       }
-    });
+      const message = encodeURIComponent('ສະບາຍດີ TINO.Shop\n\n' + order);
+      window.open('https://wa.me/8562097993075?text=' + message, '_blank');
+    }
 
     renderPacks();
-function sendWhatsAppOrder() {
-  const order = document.getElementById('out').textContent;
-
-  if (order.includes('ເລືອກແພັກເກັດ')) {
-    alert('ກະລຸນາສ້າງອໍເດີກ່ອນ!');
-    return;
-  }
-
-  const message = encodeURIComponent(
-    'ສະບາຍດີ TINO.Shop\n\n' + order
-  );
-
-  window.open(
-    'https://wa.me/8562097993075?text=' + message,
-    '_blank'
-  );
-}
-</script>
+  </script>
 </body>
 </html>
