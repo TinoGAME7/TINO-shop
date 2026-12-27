@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TINO.Shop Admin — WhatsApp</title>
+  <style>
+    :root {
+      --bg:#090b10; --card:#131620; --card2:#1c2233;
+      --gold:#f5b700; --ok:#22c55e; --bad:#ef4444; --info:#38bdf8;
+      --text:#f8fafc; --muted:#94a3b8; --border:#283044;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:40px; }
+    header { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 16px; background:rgba(9,11,16,.94); border-bottom:1px solid var(--border); }
+    .brand { font-size:19px; font-weight:900; color:var(--gold); }
+    .link-back { color:#4ade80; text-decoration:none; font-size:12px; font-weight:800; border:1px solid rgba(34,197,94,.45); background:rgba(34,197,94,.14); padding:6px 12px; border-radius:999px; }
+    main { max-width:860px; margin:0 auto; padding:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+    h3 { margin:0 0 10px; font-size:16px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 5px; }
+    input, textarea, select, button { width:100%; padding:12px; border-radius:12px; border:1px solid var(--border); background:#0c0f17; color:var(--text); font-size:14px; }
+    textarea { min-height:125px; resize:vertical; line-height:1.45; }
+    button { cursor:pointer; font-weight:800; }
+    .btn-gold { background:var(--gold); color:#111; border:none; }
+    .btn-ok { background:var(--ok); color:#052e16; border:none; }
+    .btn-bad { background:var(--bad); color:#fff; border:none; }
+    .btn-info { background:var(--info); color:#06131a; border:none; }
+    .btn-ghost { background:var(--card2); }
+    .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+    .row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+    @media (max-width:640px) { .row, .row-3 { grid-template-columns:1fr; } }
+    pre { white-space:pre-wrap; background:#080a0f; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; line-height:1.5; margin-top:12px; }
+    .log-item { background:#0c0f17; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
+    .log-top { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; }
+    .muted { color:var(--muted); font-size:12px; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1e293b; color:#fff; border:1px solid var(--gold); padding:9px 16px; border-radius:999px; font-size:13px; display:none; z-index:40; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">TINO.Shop Admin</div>
+    <a class="link-back" href="index.html">ກັບໄປໜ้าร้าน</a>
+  </header>
+
+  <main>
+    <section id="gate" class="card">
+      <h3>ເຂົ້າສູ່ລະບົບແອດມິນ</h3>
+      <label for="pinInput">PIN ແອດມິນ (ຄ່າເລີ່ມຕົ້ນ: 2026)</label>
+      <input id="pinInput" type="password" placeholder="2026" />
+      <div class="row">
+        <button type="button" class="btn-gold" id="unlockBtn">ເຂົ້າໃຊ້ງານ</button>
+        <button type="button" class="btn-ghost" id="changePinBtn">ປ່ຽນ PIN</button>
+      </div>
+    </section>
+
+    <section id="panel" style="display:none;">
+      <div class="card">
+        <h3>1. ວາງຂໍ້ຄວາມອໍເດີຈາກ WhatsApp</h3>
+        <textarea id="rawOrder" placeholder="ວາງຂໍ້ຄວາມທີ່ລູກຄ້າສົ່ງມາ ເຊັ່ນ:&#10;ລະຫັດ: TINO-123456&#10;ເກມ: Roblox&#10;ແພັກເກັດ: 100 R$&#10;WA: 85620..."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="custPhone">ເບີ WhatsApp ລູກຄ້າ (ໃສ່ 85620...)</label>
+            <input id="custPhone" placeholder="8562097993075" />
+          </div>
+          <div>
+            <label for="replyType">ຮູບແບບການຕອບກັບ</label>
+            <select id="replyType">
+              <option value="done">ເຕີມສຳເລັດແລ້ວ</option>
+              <option value="qr">ສົ່ງ QR ໃຫ້ໂອນ</option>
+              <option value="slip">ຂໍສະລິບ / ກວດສອບຍອດ</option>
+              <option value="cancel">ຍົກເລີກ / ຂໍ້ມູນບໍ່ຄົບ</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="extraNote">ໝາຍເຫດເພີ່ມເຕີມ (ຖ້າມີ)</label>
+        <input id="extraNote" placeholder="ເຊັ່ນ ກວດເຊັກ Coins ໃນເກມໄດ້ເລີຍ" />
+
+        <pre id="replyPreview"></pre>
+
+        <div class="row-3">
+          <button type="button" class="btn-ok" id="sendCustWaBtn">ສົ່ງ WhatsApp ຫາລູກຄ້າ</button>
+          <button type="button" class="btn-info" id="copyReplyBtn">ຄັດລອກຄຳຕອບ</button>
+          <button type="button" class="btn-ghost" id="saveLogBtn">ບັນທຶກປະຫວັດເຄື່ອງ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="log-top" style="margin-bottom:10px;">
+          <h3 style="margin:0;">2. ບັນທຶກການຕອບໃນເຄື່ອງນີ້</h3>
+          <button type="button" class="btn-bad" id="clearLogsBtn" style="width:auto;padding:8px 14px;font-size:12px;">ລ້າງບັນທຶກ</button>
+        </div>
+        <div id="logList" class="muted">ຍັງບໍ່ມີບັນທຶກ</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PIN_KEY = 'tino_wa_admin_pin_v1';
+    const LOG_KEY = 'tino_wa_admin_logs_v1';
+
+    const gate = document.getElementById('gate');
+    const panel = document.getElementById('panel');
+    const pinInput = document.getElementById('pinInput');
+    const rawOrder = document.getElementById('rawOrder');
+    const custPhone = document.getElementById('custPhone');
+    const replyType = document.getElementById('replyType');
+    const extraNote = document.getElementById('extraNote');
+    const replyPreview = document.getElementById('replyPreview');
+    const logList = document.getElementById('logList');
+
+    function getPin() {
+      return localStorage.getItem(PIN_KEY) || '2026';
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(window._at); window._at = setTimeout(() => el.style.display = 'none', 2200);
+    }
+    function cleanPhone(val) {
+      return String(val || '').replace(/[^0-9]/g, '');
+    }
+    function extractField(text, keys) {
+      for (const k of keys) {
+        const re = new RegExp(k + '\\s*[:：]\\s*([^\\n]+)', 'i');
+        const m = text.match(re);
+        if (m && m[1].trim() && m[1].trim() !== '-') return m[1].trim();
+      }
+      return '';
+    }
+    function autoDetectPhone() {
+      const txt = rawOrder.value || '';
+      const explicit = extractField(txt, ['WA', 'WhatsApp', 'ເບີໂທ', 'ໂທ']);
+      const found = cleanPhone(explicit) || (txt.match(/(856\d{7,12}|020\d{7,9})/) || [])[0] || '';
+      if (found && !custPhone.value.trim()) {
+        custPhone.value = found.startsWith('020') ? '856' + found.slice(1) : found;
+      }
+    }
+    function buildReply() {
+      const txt = rawOrder.value || '';
+      const code = extractField(txt, ['ລະຫັດ', 'ລະຫັດອໍເດີ']) || '-';
+      const game = extractField(txt, ['ເກມ']) || '-';
+      const pack = extractField(txt, ['ແພັກເກັດ']) || '-';
+      const note = extraNote.value.trim();
+      const type = replyType.value;
+
+      const lines = ['ສະບາຍດີຈາກ TINO.Shop'];
+      if (code !== '-') lines.push(`ລະຫັດ: ${code}`);
+      if (game !== '-') lines.push(`ເກມ: ${game} (${pack})`);
+
+      if (type === 'done') {
+        lines.push('ສະຖານະ: ດຳເນີນການສຳເລັດແລ້ວ ✅ ຂອບໃຈທີ່ໃຊ້ບໍລິການ');
+      } else if (type === 'qr') {
+        lines.push('ກະລຸນາໂອນເງິນຕາມ QR ແລ້ວສົ່ງສະລິບມາໃນແຊດນີ້ເລີຍ');
+      } else if (type === 'slip') {
+        lines.push('ກຳລັງກວດສອບສະລິບ ແລະ ຍອດເງິນ ກະລຸນາລໍຖ້າຈັກໜ້ອຍ');
+      } else {
+        lines.push('ບໍ່ສາມາດດຳເນີນການໄດ້ ກະລຸນາກວດສອບຂໍ້ມູນ/ID ແລ້ວສົ່ງມາໃໝ່');
+      }
+      if (note) lines.push(`ໝາຍເຫດ: ${note}`);
+      return lines.join('\n');
+    }
+    function updatePreview() {
+      replyPreview.textContent = buildReply();
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('ຄັດລອກແລ້ວ')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      showToast('ຄັດລອກແລ້ວ');
+    }
+    function loadLogs() {
+      try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]'); } catch { return []; }
+    }
+    function renderLogs() {
+      const logs = loadLogs();
+      if (!logs.length) { logList.innerHTML = 'ຍັງບໍ່ມີບັນທຶກ'; return; }
+      logList.innerHTML = logs.map(item => `
+        <div class="log-item">
+          <div class="log-top">
+            <strong>WA: ${item.phone || '-'}</strong>
+            <span class="muted">${item.time}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;white-space:pre-wrap;">${item.msg}</div>
+        </div>
+      `).join('');
+    }
+    function saveLog(phone, msg) {
+      const logs = loadLogs();
+      logs.unshift({ phone, msg, time: new Date().toLocaleString() });
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 30)));
+      renderLogs();
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      if (pinInput.value.trim() === getPin()) {
+        sessionStorage.setItem('tino_wa_admin_ok', '1');
+        gate.style.display = 'none'; panel.style.display = 'block';
+        updatePreview(); renderLogs();
+      } else {
+        showToast('PIN ບໍ່ຖືກຕ້ອງ');
+      }
+    });
+
+    document.getElementById('changePinBtn').addEventListener('click', () => {
+      const next = prompt('ໃສ່ PIN ໃໝ່ (ຕົວເລກ 4 ໂຕຂຶ້ນໄປ):');
+      if (next && next.trim().length >= 4) {
+        localStorage.setItem(PIN_KEY, next.trim());
+        showToast('ປ່ຽນ PIN ສຳເລັດ');
+      }
+    });
+
+    rawOrder.addEventListener('input', () => { autoDetectPhone(); updatePreview(); });
+    [custPhone, replyType, extraNote].forEach(el => el.addEventListener('input', updatePreview));
+
+    document.getElementById('sendCustWaBtn').addEventListener('click', () => {
+      const phone = cleanPhone(custPhone.value);
+      if (!phone) { showToast('ກະລຸນາໃສ່ເບີ WhatsApp ລູກຄ້າ'); return; }
+      const msg = buildReply();
+      saveLog(phone, msg);
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    document.getElementById('copyReplyBtn').addEventListener('click', () => copyText(buildReply()));
+    document.getElementById('saveLogBtn').addEventListener('click', () => {
+      saveLog(cleanPhone(custPhone.value) || '-', buildReply());
+      showToast('ບັນທຶກແລ້ວ');
+    });
+    document.getElementById('clearLogsBtn').addEventListener('click', () => {
+      localStorage.removeItem(LOG_KEY);
+      renderLogs();
+      showToast('ລ້າງບັນທຶກແລ້ວ');
+    });
+
+    if (sessionStorage.getItem('tino_wa_admin_ok') === '1') {
+      gate.style.display = 'none'; panel.style.display = 'block';
+      updatePreview(); renderLogs();
+    }
+  </script>
+</body>
+</html>
