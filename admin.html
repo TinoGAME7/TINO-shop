@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TINO.Shop Admin — ຈັດການຄຳຂໍເຕີມເງິນ</title>
+  <style>
+    :root { --bg:#090b10; --card:#131620; --card2:#1b2030; --gold:#f5b700; --ok:#22c55e; --bad:#ef4444; --text:#f8fafc; --muted:#94a3b8; --border:#262c3d; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .brand { font-weight:900; font-size:20px; color:var(--gold); }
+    input, button { padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#0d1018; color:var(--text); font-size:14px; }
+    button { cursor:pointer; font-weight:800; }
+    .btn-gold { background:var(--gold); color:#111; border:none; }
+    .btn-ok { background:var(--ok); color:#052e16; border:none; }
+    .btn-bad { background:var(--bad); color:#fff; border:none; }
+    .item { background:#0d1018; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+    .muted { color:var(--muted); font-size:12px; }
+    .badge { padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:var(--card2); }
+    .badge.pending { color:#fbbf24; }
+    .badge.approved { color:var(--ok); }
+    .badge.rejected { color:var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="lockBox" class="card" style="max-width:380px;margin:60px auto;">
+      <h2 style="margin:0 0 8px;color:var(--gold);">TINO.Shop Admin</h2>
+      <div class="muted" style="margin-bottom:12px;">ປ້ອນ PIN ແອດມິນເພື່ອເຂົ້າກວດສະລິບແລະອະນຸມັດຍອດ</div>
+      <input id="pinInput" type="password" placeholder="PIN (ເລີ່ມຕົ້ນ 2026)" style="width:100%;margin-bottom:10px;" />
+      <button class="btn-gold" style="width:100%;" onclick="unlock()">ເຂົ້າສູ່ລະບົບແອດມິນ</button>
+    </div>
+
+    <div id="panel" style="display:none;">
+      <div class="card top">
+        <div>
+          <div class="brand">TINO.Shop Admin Panel</div>
+          <div class="muted">ກວດອີເມລ + ຍອດໂອນ ແລ້ວກົດອະນຸມັດເພື່ອເຕີມເຂົ້າບັນຊີລູກຄ້າ</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="renderAll()">ໂຫຼດໃໝ່</button>
+          <button onclick="location.href='index.html'">ກັບໜ້າຮ້ານ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">ລາຍການຄຳຂໍເຕີມເງິນ</h3>
+        <div id="reqList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">ກະເປົ໋າເງິນຕາມອີເມລ (Wallets)</h3>
+        <div id="walletList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '2026';
+    const KEY_REQ = 'tino_topup_requests_v1';
+    const KEY_WALLET = 'tino_wallets_v1';
+
+    function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } }
+    function saveJson(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+    function unlock() {
+      if (document.getElementById('pinInput').value === ADMIN_PIN) {
+        document.getElementById('lockBox').style.display = 'none';
+        document.getElementById('panel').style.display = 'block';
+        renderAll();
+      } else {
+        alert('PIN ບໍ່ຖືກຕ້ອງ');
+      }
+    }
+
+    function setStatus(id, nextStatus) {
+      const reqs = loadJson(KEY_REQ, []);
+      const wallets = loadJson(KEY_WALLET, {});
+      const target = reqs.find(r => r.id === id);
+      if (!target) return;
+
+      if (nextStatus === 'approved' && target.status !== 'approved') {
+        const email = (target.email || '').toLowerCase().trim();
+        wallets[email] = (Number(wallets[email]) || 0) + Number(target.amount || 0);
+        saveJson(KEY_WALLET, wallets);
+      }
+      target.status = nextStatus;
+      target.updatedAt = new Date().toLocaleString();
+      saveJson(KEY_REQ, reqs);
+      renderAll();
+    }
+
+    function renderAll() {
+      const reqs = loadJson(KEY_REQ, []);
+      const wallets = loadJson(KEY_WALLET, {});
+      const reqEl = document.getElementById('reqList');
+      if (!reqs.length) {
+        reqEl.innerHTML = '<div class="muted">ຍັງບໍ່ມີຄຳຂໍເຕີມເງິນ</div>';
+      } else {
+        reqEl.innerHTML = reqs.map(r => `
+          <div class="item">
+            <div>
+              <div><strong>${r.id}</strong> • <span style="color:var(--gold)">${Number(r.amount).toLocaleString()} ກີບ</span> <span class="badge ${r.status}">${r.status}</span></div>
+              <div class="muted">ອີເມລ: <strong>${r.email}</strong> • ຊ່ອງທາງ: ${r.method} • ໝາຍເຫດ: ${r.note || '-'}</div>
+              <div class="muted">ເວລາ: ${r.createdAt || '-'}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              ${r.status === 'pending' ? `
+                <button class="btn-ok" onclick="setStatus('${r.id}','approved')">ອະນຸມັດ & ເຕີມເງິນ</button>
+                <button class="btn-bad" onclick="setStatus('${r.id}','rejected')">ປະຕິເສດ</button>
+              ` : `<span class="muted">ດຳເນີນການແລ້ວ</span>`}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const emails = Object.keys(wallets);
+      const wEl = document.getElementById('walletList');
+      wEl.innerHTML = emails.length
+        ? emails.map(em => `<div class="item"><div><strong>${em}</strong></div><div style="color:var(--gold);font-weight:800;">${Number(wallets[em]).toLocaleString()} ກີບ</div></div>`).join('')
+        : '<div class="muted">ຍັງບໍ່ມີຍອດໃນກະເປົ໋າ</div>';
+    }
+  </script>
+</body>
+</html>
