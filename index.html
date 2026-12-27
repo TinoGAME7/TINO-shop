@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TINO.Shop — ເຕີມເກມອອນລາຍ</title>
+  <style>
+    :root {
+      --bg:#090b10; --card:#131620; --card2:#1b2030;
+      --gold:#f5b700; --accent:#22d3ee; --text:#f8fafc; --muted:#94a3b8;
+      --border:#262c3d; --warn:#fbbf24;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding-bottom:84px; }
+    .topbar { position:sticky; top:0; z-index:20; background:rgba(9,11,16,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand { font-weight:900; font-size:20px; color:var(--gold); letter-spacing:.3px; white-space:nowrap; }
+    .top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .pill { border:1px solid var(--border); background:var(--card2); color:var(--text); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .pill.gold { background:rgba(245,183,0,.16); border-color:rgba(245,183,0,.45); color:var(--gold); }
+    .container { max-width:980px; margin:0 auto; padding:16px; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
+    .chip { white-space:nowrap; border:1px solid var(--border); background:var(--card); color:var(--muted); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .chip.active { background:var(--gold); color:#111; border-color:var(--gold); }
+    .sec-title { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; margin:6px 0 14px; }
+    .sec-title::before { content:""; width:4px; height:18px; border-radius:99px; background:var(--gold); }
+    .game-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    @media (max-width:760px) { .game-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:480px) { .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .game-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:10px; text-align:center; cursor:pointer; transition:.15s; }
+    .game-card:hover { border-color:var(--gold); transform:translateY(-2px); }
+    .game-thumb { height:102px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; color:#fff; margin-bottom:8px; overflow:hidden; }
+    .game-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .game-name { font-size:12px; font-weight:700; line-height:1.3; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 6px; }
+    input, button, a.btn-link { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:#0d1018; color:var(--text); font-size:14px; text-decoration:none; display:block; text-align:center; }
+    .btn-gold { background:var(--gold); color:#111; font-weight:800; border:none; cursor:pointer; }
+    .btn-cyan { background:var(--accent); color:#06131a; font-weight:800; border:none; cursor:pointer; }
+    .btn-ghost { background:var(--card2); font-weight:700; cursor:pointer; }
+    .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .pack-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; max-height:280px; overflow-y:auto; }
+    .pack-btn { text-align:left; background:#0d1018; border:1px solid var(--border); border-radius:12px; padding:10px 12px; cursor:pointer; }
+    .pack-btn.active { border-color:var(--gold); background:rgba(245,183,0,.12); }
+    .method-grid { display:grid; grid-template-columns:1.6fr .85fr; gap:10px; margin-top:10px; }
+    .method-card { background:#0d1018; border:1px solid var(--border); border-radius:14px; text-align:center; cursor:pointer; padding:14px 10px; }
+    .method-card.active { border-color:var(--gold); background:rgba(245,183,0,.12); }
+    .qr-box { margin-top:14px; background:#0d1018; border:1px solid var(--border); border-radius:14px; padding:16px; text-align:center; }
+    .qr-box img { width:100%; max-width:280px; border-radius:12px; background:#fff; padding:6px; display:block; margin:0 auto; }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:12px 0; }
+    .stat { background:#0d1018; border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; font-size:12px; }
+    .stat strong { display:block; font-size:16px; color:var(--gold); margin-top:3px; }
+    .history-item { background:#0d1018; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:8px; font-size:13px; }
+    .notice { background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.45); color:var(--warn); border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:12px; }
+    .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#1e293b; color:#fff; border:1px solid var(--gold); padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:50; display:none; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; padding:16px; z-index:40; }
+    .modal-bg.open { display:flex; }
+    .modal { width:100%; max-width:460px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; max-height:90vh; overflow:auto; }
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#0d1018; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 4px; }
+    .nav-btn { background:none; border:none; color:var(--muted); font-size:11px; padding:6px 4px; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; font-weight:700; }
+    .nav-btn.active { color:var(--gold); }
+    pre { white-space:pre-wrap; background:#090b10; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12px; line-height:1.5; }
+    .badge-auto { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; font-size:11px; background:rgba(34,197,94,.16); color:#4ade80; border:1px solid rgba(34,197,94,.35); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">TINO.Shop</div>
+    <div class="top-actions">
+      <button class="pill" id="authPill" onclick="openAuthModal()">ເຂົ້າສູ່ລະບົບ</button>
+      <button class="pill gold" onclick="goTopup()">₭ <span id="balTop">0</span> ກີບ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-home" class="view active">
+      <div class="chips">
+        <button class="chip active" onclick="filterGames('all', this)">🔥 ທັງໝົດ (8)</button>
+        <button class="chip" onclick="filterGames('popular', this)">🎮 ເກມຍອດນິຍົມ</button>
+        <button class="chip" onclick="filterGames('sport', this)">⚽ ກິລາ</button>
+      </div>
+      <div class="sec-title">ເກມທັງໝົດຂອງ TINO.Shop</div>
+      <div id="gameGrid" class="game-grid"></div>
+    </section>
+
+    <section id="view-history" class="view">
+      <div class="sec-title">ປະຫວັດ</div>
+      <div class="card">
+        <div class="row">
+          <button class="btn-ghost" onclick="setHistoryTab('topup')" id="htab-topup">ເຕີມເງິນ</button>
+          <button class="btn-gold" onclick="setHistoryTab('game')" id="htab-game">ເຕີມເກມ</button>
+        </div>
+        <input id="historySearch" placeholder="ຄົ້ນຫາ UID / ລະຫັດອໍເດີ..." oninput="renderHistory()" style="margin-top:10px;" />
+        <div class="stats">
+          <div class="stat">ທັງໝົດ<strong id="stAll">0</strong></div>
+          <div class="stat">ສຳເລັດ<strong id="stDone">0</strong></div>
+          <div class="stat">ລໍຖ້າ<strong id="stWait">0</strong></div>
+          <div class="stat">ຍົກເລີກ<strong id="stCancel">0</strong></div>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <section id="view-topup" class="view">
+      <div class="sec-title">ເລືອກວິທີຊຳລະເງິນ</div>
+      <div id="topupAuthNotice" class="notice" style="display:none;">
+        ກະລຸນາເຂົ້າສູ່ລະບົບກ່ອນຈຶ່ງສາມາດສົ່ງຄຳຂໍເຕີມເງິນເຂົ້າເວັບໄດ້
+        <div style="margin-top:8px;"><button class="btn-gold" onclick="openAuthModal()">ໄປເຂົ້າສູ່ລະບົບ</button></div>
+      </div>
+      <div class="card">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="acceptTerms" style="width:auto;" />
+          <span>ຂ້ອຍຍອມຮັບ ເງື່ອນໄຂການນຳໃຊ້ບໍລິການ</span>
+        </label>
+        <div class="method-grid">
+          <div class="method-card active" onclick="selectMethod('lao', 'ຊຳລະຜ່ານ Lao QR', this)"><strong>ຊຳລະຜ່ານ Lao QR</strong></div>
+          <div class="method-card" onclick="selectMethod('bcel', 'BCEL OneBank QR', this)"><strong>BCEL QR</strong></div>
+        </div>
+        <div class="qr-box">
+          <div id="qrLabel" style="font-weight:800;color:var(--gold);margin-bottom:8px;">QR: ຊຳລະຜ່ານ Lao QR</div>
+          <img id="qrImg" src="qr-lao.JPG" alt="QR Code TINO.Shop" onerror="this.style.display='none';" />
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;">ໂອນແລ້ວກົດສົ່ງຄຳຂໍ ແລ້ວສົ່ງໄປຍັງ WhatsApp</div>
+        </div>
+        <label for="topupEmail">ອີເມລສຳລັບຮັບຍອດເງິນ</label>
+        <input id="topupEmail" type="email" placeholder="customer@example.com" />
+        <label for="topupAmount">ຈຳນວນເງິນທີ່ໂອນແລ້ວ (ກີບ)</label>
+        <input id="topupAmount" type="number" min="5000" step="1000" placeholder="ເຊັ່ນ 50000" />
+        <label for="topupNote">ໝາຍເຫດ / ເລກທ້າຍສະລິບ</label>
+        <input id="topupNote" placeholder="ເຊັ່ນ ໂອນຜ່ານ BCEL" />
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="btn-gold" onclick="submitTopup()">ສົ່ງໄປຍັງ WhatsApp</button>
+          <a id="topupWaLink" class="btn-cyan btn-link" target="_blank" rel="noopener" href="https://wa.me/8562097993075">ເປີດ WhatsApp</a>
+        </div>
+        <button type="button" class="btn-ghost" style="margin-top:8px;" onclick="copyTopupMessage()">ຄັດລອກຂໍ້ຄວາມເຕີມເງິນ</button>
+      </div>
+    </section>
+
+    <section id="view-profile" class="view">
+      <div class="sec-title">ໂປຟາຍ</div>
+      <div id="profileGuest" class="card">
+        <div class="notice">ກະລຸນາເຂົ້າສູ່ລະບົບ ເພື່ອເບິ່ງໂປຟາຍ ແລະ ຍອດເງິນ</div>
+        <button class="btn-gold" onclick="openAuthModal()">ເຂົ້າສູ່ລະບົບ</button>
+      </div>
+      <div id="profileUser" class="card" style="display:none;">
+        <h3 id="pfName" style="margin:0 0 6px;">-</h3>
+        <div id="pfEmail" style="color:var(--muted);font-size:13px;margin-bottom:12px;">-</div>
+        <div class="history-item">ຍອດເງິນຄົງເຫຼືອ: <strong id="pfBal" style="color:var(--gold);">0 ກີບ</strong></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn-gold" onclick="switchView('topup')">ເຕີມເງິນເຂົ້າເວັບ</button>
+          <button class="btn-ghost" onclick="logout()">ອອກຈາກລະບົບ</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="orderModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="orderGameTitle" style="margin:0 0 6px;">ສັ່ງເຕີມເກມ</h3>
+      <div id="orderSubBadge" style="margin-bottom:10px;"></div>
+      <div id="packGrid" class="pack-grid"></div>
+
+      <div id="efootballFields" style="display:none;">
+        <label for="orderEmail">ອີເມລ (Konami ID / Email)</label>
+        <input id="orderEmail" type="email" placeholder="example@mail.com" />
+        <label for="orderPass">ລະຫັດຜ່ານ</label>
+        <input id="orderPass" placeholder="ລະຫັດຜ່ານ" />
+        <label for="orderPhone">ເບີໂທ (WhatsApp)</label>
+        <input id="orderPhone" placeholder="ເບີໂທ (WhatsApp)" />
+        <label for="orderNameInGame">ຊື່ໃນເກມ</label>
+        <input id="orderNameInGame" placeholder="ຊື່ໃນເກມ" />
+      </div>
+
+      <div id="standardFields">
+        <label id="orderUidLabel" for="orderUid">ID / ຊື່ຜູ້ໃຊ້</label>
+        <input id="orderUid" placeholder="ປ້ອນ ID ຫຼື Username" />
+        <label for="orderPassStd">ລະຫັດຜ່ານ (ຖ້າມີ ບໍ່ມີໃສ່ -)</label>
+        <input id="orderPassStd" placeholder="-" />
+        <label id="orderZoneLabel" for="orderZone">Zone / Server (ຖ້າມີ)</label>
+        <input id="orderZone" placeholder="ເຊັ່ນ 53234" />
+      </div>
+
+      <pre id="orderPreview" style="margin-top:12px;">ເລືອກແພັກເກັດແລ້ວກົດຢືນຢັນ</pre>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn-gold" onclick="payGameWithBalance()">ສົ່ງອໍເດີ (ເຂົ້າຄິວ)</button>
+        <button type="button" class="btn-cyan" onclick="sendOrderWhatsApp()">ສົ່ງໄປຍັງ WhatsApp</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" class="btn-ghost" onclick="copyOrderMessage()">ຄັດລອກຂໍ້ຄວາມ</button>
+        <button type="button" class="btn-ghost" onclick="closeModal('orderModal')">ປິດ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-bg">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">ເຂົ້າສູ່ລະບົບ TINO.Shop</h3>
+      <label for="authName">ຊື່ຜູ້ໃຊ້</label>
+      <input id="authName" placeholder="ເຊັ່ນ Seven" />
+      <label for="authEmail">ອີເມວ</label>
+      <input id="authEmail" placeholder="seven@example.com" />
+      <button class="btn-gold" style="margin-top:12px;" onclick="login()">ເຂົ້າສູ່ລະບົບ</button>
+      <button class="btn-ghost" style="margin-top:8px;" onclick="closeModal('authModal')">ປິດ</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" onclick="switchView('home')">🏠<span>ໜ້າຫຼັກ</span></button>
+    <button class="nav-btn" data-view="history" onclick="switchView('history')">🕒<span>ປະຫວັດ</span></button>
+    <button class="nav-btn" data-view="topup" onclick="switchView('topup')">💳<span>ເຕີມເງິນ</span></button>
+    <button class="nav-btn" data-view="profile" onclick="switchView('profile')">👤<span>ໂປຟາຍ</span></button>
+  </nav>
+
+  <script>
+    const ADMIN_WA = '8562097993075';
+    const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+
+    const KEY_REQ = 'tino_topup_requests_v1';
+    const KEY_GAME_ORDERS = 'tino_game_orders_v1';
+    const KEY_WALLET = 'tino_wallets_v1';
+    const QR_SOURCES = { lao: 'qr-lao.JPG', bcel: 'qr-bcel.jpg' };
+
+    const GAMES = [
+      { id:'ff', name:'Free Fire', tag:'popular', color:'#ea580c', uidText:'Player ID / UID', hideZone:true, imgs:['ff.jpg','ff.JPG','ff.png'], packs:[
+        { name:'33 Diamonds', price:7000 },{ name:'68 Diamonds', price:14000 },{ name:'172 Diamonds', price:35000 },
+        { name:'310 Diamonds', price:63000 },{ name:'517 Diamonds', price:105000 },{ name:'690 Diamonds', price:140000 },{ name:'1,052 Diamonds', price:210000 }
+      ]},
+      { id:'ml', name:'Mobile Legends', tag:'popular', color:'#2563eb', uidText:'ID / ຊື່ຜູ້ໃຊ້', hideZone:false, imgs:['ml.jpg','ml.JPG','ml.png'], packs:[
+        { name:'55 Diamonds', price:19000 },{ name:'86 Diamonds', price:30000 },{ name:'165 Diamonds', price:55000 },
+        { name:'172 Diamonds (156+16)', price:58000 },{ name:'257 Diamonds (234+23)', price:83000 },{ name:'275 Diamonds', price:84000 },
+        { name:'565 Diamonds', price:171000 },{ name:'706 Diamonds (625+81)', price:213000 },{ name:'2195 Diamonds (1860+335)', price:636000 }
+      ]},
+      { id:'rbx', name:'Roblox', tag:'popular', color:'#0ea5e9', uidText:'Username', hideZone:true, imgs:['rbx.jpg','rbx.JPG','rbx.png'], packs:[
+        { name:'10 R$', price:5000 },{ name:'20 R$', price:10000 },{ name:'50 R$', price:17000 },{ name:'100 R$', price:25000 },
+        { name:'200 R$', price:50000 },{ name:'300 R$', price:85000 },{ name:'500 R$', price:130000 },{ name:'1000 R$', price:250000 }
+      ]},
+      { id:'rov', name:'RoV (Thai)', tag:'popular', color:'#06b6d4', uidText:'OpenID / UID', hideZone:true, imgs:['rov.jpg','rov.JPG','rov.png'], packs:[
+        { name:'11 ຄູປອງ', price:8000 },{ name:'24 ຄູປອງ', price:16000 },{ name:'60 ຄູປອງ', price:38000 },{ name:'110 ຄູປອງ', price:69000 },
+        { name:'185 ຄູປອງ', price:115000 },{ name:'370 ຄູປອງ', price:228000 },{ name:'620 ຄູປອງ', price:380000 },{ name:'1,240 ຄູປອງ', price:755000 }
+      ]},
+      { id:'efootball_ios', name:'eFootball™ iOS', tag:'sport', color:'#1d4ed8', loginMode:true, imgs:['efootball-ios.jpg','efootball.jpg'], packs:[
+        { name:'300 Coins', price:82000 },{ name:'500 Coins', price:115000 },{ name:'1,000 Coins', price:215000 },
+        { name:'2,000 Coins', price:425000 },{ name:'3,000 Coins', price:615000 },{ name:'5,000 Coins', price:945000 },{ name:'10,000 Coins', price:1765000 }
+      ]},
+      { id:'efootball_android', name:'eFootball™ Android', tag:'sport', color:'#16a34a', loginMode:true, imgs:['efootball-android.jpg','efootball.jpg'], packs:[
+        { name:'300 Coins', price:75000 },{ name:'500 Coins', price:122000 },{ name:'1,000 Coins', price:235000 },
+        { name:'2,000 Coins', price:445000 },{ name:'3,000 Coins', price:635000 },{ name:'5,000 Coins', price:1015000 },
+        { name:'10,000 Coins', price:1900000 },{ name:'15,000 Coins', price:2815000 }
+      ]},
+      { id:'pubg', name:'PUBG Mobile', tag:'popular', color:'#d97706', uidText:'Character ID', hideZone:true, imgs:['pubg.jpg','pubg.JPG'], packs:[
+        { name:'60 UC', price:24000 },{ name:'325 UC', price:118000 },{ name:'660 UC', price:232000 },{ name:'1,800 UC', price:585000 }
+      ]},
+      { id:'gi', name:'Genshin Impact', tag:'popular', color:'#7c3aed', uidText:'UID', hideZone:false, imgs:['gi.jpg','gi.JPG'], packs:[
+        { name:'60 Crystals', price:24000 },{ name:'330 Crystals', price:118000 },{ name:'1,090 Crystals', price:365000 },{ name:'Blessing Moon', price:115000 }
+      ]}
+    ];
+
+    function hasCloud() {
+      return SUPABASE_URL && !SUPABASE_URL.includes('YOUR-PROJECT') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR_ANON_KEY');
+    }
+    const sbHeaders = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    };
+    async function sbSelect(table, q = '') {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${q}`, { headers: sbHeaders });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+    async function sbUpsert(table, payload, onConflict) {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}${onConflict ? `?on_conflict=${onConflict}` : ''}`, {
+        method: 'POST',
+        headers: { ...sbHeaders, Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } }
+    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    const state = loadJson('tino_state_v6', { user: null, balance: 0, historyTab: 'game', topups: [], orders: [] });
+    let currentFilter = 'all', currentMethod = 'ຊຳລະຜ່ານ Lao QR', activeGame = null, activePack = null, draftOrderCode = '', lastTopupMsg = '';
+
+    function getEmailKey() { return (state.user?.email || document.getElementById('topupEmail')?.value || '').toLowerCase().trim(); }
+    function getBalance() {
+      const wallets = loadJson(KEY_WALLET, {});
+      const em = getEmailKey();
+      return em && wallets[em] !== undefined ? Number(wallets[em]) : Number(state.balance || 0);
+    }
+    function setBalance(val) {
+      const wallets = loadJson(KEY_WALLET, {});
+      const em = getEmailKey();
+      state.balance = Math.max(0, Number(val) || 0);
+      if (em) { wallets[em] = state.balance; saveJson(KEY_WALLET, wallets); }
+      saveJson('tino_state_v6', state);
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.display = 'block';
+      clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 2600);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function switchView(view) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      syncUI();
+    }
+    function goTopup() { if (!state.user) { toast('ກະລຸນາເຂົ້າສູ່ລະບົບ'); openAuthModal(); return; } switchView('topup'); }
+    function openAuthModal() { openModal('authModal'); }
+
+    async function login() {
+      const name = document.getElementById('authName').value.trim() || 'TINO User';
+      const email = (document.getElementById('authEmail').value.trim() || 'user@tino.shop').toLowerCase();
+      state.user = { name, email };
+      saveJson('tino_state_v6', state);
+      if (hasCloud()) {
+        try {
+          const rows = await sbSelect('wallets', `email=eq.${encodeURIComponent(email)}`);
+          if (rows[0]) setBalance(rows[0].balance);
+          else await sbUpsert('wallets', { email, balance: 0 }, 'email');
+        } catch {}
+      }
+      closeModal('authModal');
+      await refreshFromCloud();
+      toast('ເຂົ້າສູ່ລະບົບສຳເລັດ');
+    }
+    function logout() { state.user = null; saveJson('tino_state_v6', state); syncUI(); }
+
+    function filterGames(tag, btn) {
+      currentFilter = tag;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGames();
+    }
+    function renderGames() {
+      const list = GAMES.filter(g => currentFilter === 'all' || g.tag === currentFilter);
+      document.getElementById('gameGrid').innerHTML = list.map(g => `
+        <div class="game-card" onclick="openGame('${g.id}')">
+          <div class="game-thumb" style="background:linear-gradient(135deg,${g.color},#111827)">
+            <img src="${g.imgs[0]}" alt="${g.name}" onerror="this.style.display='none';" />
+          </div>
+          <div class="game-name">${g.name}</div>
+        </div>
+      `).join('');
+    }
+    function getOrderFormData() {
+      if (activeGame?.loginMode) {
+        const email = document.getElementById('orderEmail').value.trim() || '-';
+        const pass = document.getElementById('orderPass').value.trim() || '-';
+        const phone = document.getElementById('orderPhone').value.trim() || '-';
+        const inGameName = document.getElementById('orderNameInGame').value.trim() || '-';
+        return { uid: `${inGameName} (${email})`, pass, zone: `WA: ${phone}`, email, phone, inGameName };
+      }
+      const uid = document.getElementById('orderUid').value.trim() || '-';
+      const pass = document.getElementById('orderPassStd').value.trim() || '-';
+      const zone = activeGame?.hideZone ? '-' : (document.getElementById('orderZone').value.trim() || '-');
+      return { uid, pass, zone };
+    }
+    function buildOrderMessage(code, statusText = 'ສົ່ງໄປຍັງ WhatsApp') {
+      const d = getOrderFormData();
+      const priceText = Number(activePack.price).toLocaleString() + ' ₭';
+      const lines = [
+        'ສະບາຍດີ TINO.Shop', '',
+        `ລະຫັດອໍເດີ: ${code}`, 'ແບຣນ: TINO.Shop',
+        `ເກມ: ${activeGame.name}`, `ແພັກເກັດ: ${activePack.name} (${priceText})`
+      ];
+      if (activeGame.loginMode) {
+        lines.push(`ອີເມລ: ${d.email}`, `ລະຫັດຜ່ານ: ${d.pass}`, `ເບີໂທ / WhatsApp: ${d.phone}`, `ຊື່ໃນເກມ: ${d.inGameName}`);
+      } else {
+        lines.push(`ID / ຊື່ຜູ້ໃຊ້: ${d.uid}`, `ລະຫັດຜ່ານ: ${d.pass}`, `Zone: ${d.zone}`);
+      }
+      lines.push('ຊ່ອງທາງ: ຕິດຕໍ່ຮັບ QR / ໂອນຜ່ານ WhatsApp', `ສະຖານະ: ${statusText}`);
+      return lines.join('\n');
+    }
+    function openWhatsApp(phone, msg) {
+      const clean = String(phone || ADMIN_WA).replace(/[^0-9]/g, '') || ADMIN_WA;
+      const url = `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function sendOrderWhatsApp() {
+      if (!activeGame || !activePack) return;
+      const code = draftOrderCode || ('TINO-' + Math.floor(100000 + Math.random() * 900000));
+      openWhatsApp(ADMIN_WA, buildOrderMessage(code, 'ສົ່ງໄປຍັງ WhatsApp'));
+    }
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast('ຄັດລອກຂໍ້ຄວາມແລ້ວ')).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      toast('ຄັດລອກຂໍ້ຄວາມແລ້ວ');
+    }
+    function copyOrderMessage() { copyText(document.getElementById('orderPreview')?.textContent || ''); }
+
+    function openGame(id) {
+      activeGame = GAMES.find(g => g.id === id) || GAMES[0];
+      activePack = activeGame.packs[0];
+      draftOrderCode = 'TINO-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('orderGameTitle').textContent = 'ສັ່ງເຕີມ ' + activeGame.name;
+      document.getElementById('orderSubBadge').innerHTML = activeGame.loginMode ? '<span class="badge-auto">ອັດຕະໂນມັດ (ປ້ອນບັນຊີເຂົ້າເຕີມ)</span>' : '';
+      document.getElementById('efootballFields').style.display = activeGame.loginMode ? 'block' : 'none';
+      document.getElementById('standardFields').style.display = activeGame.loginMode ? 'none' : 'block';
+      document.getElementById('orderUidLabel').textContent = activeGame.uidText || 'ID / ຊື່ຜູ້ໃຊ້';
+      document.getElementById('orderZoneLabel').style.display = activeGame.hideZone ? 'none' : 'block';
+      document.getElementById('orderZone').style.display = activeGame.hideZone ? 'none' : 'block';
+      document.getElementById('packGrid').innerHTML = activeGame.packs.map((p, i) => `
+        <button type="button" class="pack-btn ${i===0?'active':''}" onclick="pickPack(${i}, this)">
+          <strong>${p.name}</strong><div style="color:var(--gold);font-size:12px;">${p.price.toLocaleString()} ກີບ</div>
+        </button>
+      `).join('');
+      updateOrderPreview(); openModal('orderModal');
+    }
+    function pickPack(i, btn) {
+      activePack = activeGame.packs[i];
+      document.querySelectorAll('.pack-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); updateOrderPreview();
+    }
+    function updateOrderPreview() {
+      if (!activeGame || !activePack) return;
+      document.getElementById('orderPreview').textContent = buildOrderMessage(draftOrderCode, 'ສົ່ງໄປຍັງ WhatsApp');
+    }
+
+    async function payGameWithBalance() {
+      if (!state.user) { toast('ກະລຸນາເຂົ້າສູ່ລະບົບ'); openAuthModal(); return; }
+      const bal = getBalance();
+      if (!activePack || bal < activePack.price) { toast('ຍອດເງິນບໍ່ພໍ'); return; }
+      const d = getOrderFormData();
+      const code = draftOrderCode || ('TINO-' + Math.floor(100000 + Math.random()*900000));
+      const email = getEmailKey();
+      const nextBal = bal - activePack.price;
+      setBalance(nextBal);
+
+      const order = { code, email, game: activeGame.name, pack: activePack.name, price: activePack.price, uid: d.uid, pass: d.pass, zone: d.zone, status: 'pending', created_at: new Date().toISOString() };
+      const allOrders = loadJson(KEY_GAME_ORDERS, []);
+      allOrders.unshift({ ...order, createdAt: new Date().toLocaleString() });
+      saveJson(KEY_GAME_ORDERS, allOrders);
+
+      if (hasCloud()) {
+        try {
+          await sbUpsert('wallets', { email, balance: nextBal, updated_at: new Date().toISOString() }, 'email');
+          await sbUpsert('game_orders', order, 'code');
+        } catch {}
+      }
+
+      const msg = buildOrderMessage(code, 'ສົ່ງໄປຍັງ WhatsApp');
+      await refreshFromCloud();
+      closeModal('orderModal');
+      openWhatsApp(ADMIN_WA, msg);
+      toast('ເຂົ້າຄິວແລ້ວ! ສົ່ງໄປຍັງ WhatsApp');
+    }
+
+    function selectMethod(key, label, el) {
+      currentMethod = label;
+      document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('qrLabel').textContent = 'QR: ' + label;
+      document.getElementById('qrImg').src = QR_SOURCES[key] + '?v=' + Date.now();
+    }
+    function buildTopupMsg(code, email, amt, note) {
+      return [
+        'ສະບາຍດີ TINO.Shop', '',
+        `ລະຫັດອໍເດີ: ${code}`, 'ແບຣນ: TINO.Shop', 'ເກມ: ເຕີມເງິນເຂົ້າເວັບ',
+        `ແພັກເກັດ: ${Number(amt || 0).toLocaleString()} ₭`, `ID / ຊື່ຜູ້ໃຊ້: ${email || '-'}`,
+        'ລະຫັດຜ່ານ: -', `Zone: ${note || '-'}`, `ຊ່ອງທາງ: ${currentMethod}`,
+        'ສະຖານະ: ສົ່ງໄປຍັງ WhatsApp'
+      ].join('\n');
+    }
+    function copyTopupMessage() {
+      const email = getEmailKey() || '-';
+      const amt = Number(document.getElementById('topupAmount').value || 0);
+      const note = document.getElementById('topupNote').value.trim() || '-';
+      copyText(lastTopupMsg || buildTopupMsg('TINO-PENDING', email, amt, note));
+    }
+    async function submitTopup() {
+      if (!document.getElementById('acceptTerms').checked) { toast('ກະລຸນາຍອມຮັບເງື່ອນໄຂກ່ອນ'); return; }
+      const email = getEmailKey();
+      const amt = Number(document.getElementById('topupAmount').value);
+      const note = document.getElementById('topupNote').value.trim();
+      if (!email || !email.includes('@')) { toast('ປ້ອນອີເມລກ່ອນ'); return; }
+      if (!amt || amt < 5000) { toast('ປ້ອນຍອດຢ່າງໜ້ອຍ 5,000 ກີບ'); return; }
+      const code = 'TINO-' + Math.floor(100000 + Math.random()*900000);
+      const row = { id: code, email, amount: amt, method: currentMethod, note, status: 'pending', created_at: new Date().toISOString() };
+
+      const reqs = loadJson(KEY_REQ, []);
+      reqs.unshift({ ...row, createdAt: new Date().toLocaleString() });
+      saveJson(KEY_REQ, reqs);
+
+      if (hasCloud()) {
+        try {
+          await sbUpsert('wallets', { email, balance: getBalance() }, 'email');
+          await sbUpsert('topup_requests', row, 'id');
+        } catch {}
+      }
+
+      const msg = buildTopupMsg(code, email, amt, note);
+      lastTopupMsg = msg;
+      document.getElementById('topupWaLink').href = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
+      await refreshFromCloud();
+      openWhatsApp(ADMIN_WA, msg);
+      toast('ບັນທຶກແລ້ວ! ສົ່ງໄປຍັງ WhatsApp');
+    }
+
+    function setHistoryTab(tab) {
+      state.historyTab = tab;
+      document.getElementById('htab-topup').className = tab === 'topup' ? 'btn-gold' : 'btn-ghost';
+      document.getElementById('htab-game').className = tab === 'game' ? 'btn-gold' : 'btn-ghost';
+      saveJson('tino_state_v6', state); renderHistory();
+    }
+    function renderHistory() {
+      const reqs = loadJson(KEY_REQ, []);
+      const orders = loadJson(KEY_GAME_ORDERS, []);
+      const em = getEmailKey();
+      const q = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+      const topups = reqs.filter(r => (!em || r.email === em) && (!q || String(r.id).toLowerCase().includes(q) || String(r.email).toLowerCase().includes(q)))
+        .map(r => ({ code: r.id, method: r.method, amount: r.amount, status: r.status === 'approved' ? 'ສຳເລັດ' : r.status === 'rejected' ? 'ຍົກເລີກ' : 'ລໍຖ້າ' }));
+      const gameOrders = orders.filter(o => (!em || o.email === em) && (!q || String(o.code).toLowerCase().includes(q) || String(o.uid).toLowerCase().includes(q)))
+        .map(o => ({ code: o.code, game: o.game, pack: o.pack, uid: o.uid, price: o.price, status: o.status === 'done' ? 'ສຳເລັດ' : o.status === 'refunded' ? 'ຍົກເລີກ' : 'ລໍຖ້າ' }));
+      const src = state.historyTab === 'topup' ? topups : gameOrders;
+      document.getElementById('stAll').textContent = src.length;
+      document.getElementById('stDone').textContent = src.filter(x => x.status === 'ສຳເລັດ').length;
+      document.getElementById('stWait').textContent = src.filter(x => x.status === 'ລໍຖ້າ').length;
+      document.getElementById('stCancel').textContent = src.filter(x => x.status === 'ຍົກເລີກ').length;
+      document.getElementById('historyList').innerHTML = src.length
+        ? src.map(x => state.historyTab === 'topup'
+            ? `<div class="history-item"><strong>${x.code}</strong> • ${x.method}<br>+${Number(x.amount).toLocaleString()} ກີບ (${x.status})</div>`
+            : `<div class="history-item"><strong>${x.code}</strong> • ${x.game} (${x.pack})<br>UID: ${x.uid} • ${Number(x.price).toLocaleString()} ກີບ (${x.status})</div>`).join('')
+        : '<div style="text-align:center;color:var(--muted);padding:24px;">ບໍ່ມີລາຍການ</div>';
+    }
+    function syncUI() {
+      const bal = getBalance();
+      document.getElementById('balTop').textContent = bal.toLocaleString();
+      const pill = document.getElementById('authPill');
+      if (state.user) {
+        pill.textContent = state.user.name;
+        const emInput = document.getElementById('topupEmail');
+        if (emInput && !emInput.value) emInput.value = state.user.email;
+        document.getElementById('topupAuthNotice').style.display = 'none';
+        document.getElementById('profileGuest').style.display = 'none';
+        document.getElementById('profileUser').style.display = 'block';
+        document.getElementById('pfName').textContent = state.user.name;
+        document.getElementById('pfEmail').textContent = state.user.email;
+        document.getElementById('pfBal').textContent = bal.toLocaleString() + ' ກີບ';
+      } else {
+        pill.textContent = 'ເຂົ້າສູ່ລະບົບ';
+        document.getElementById('topupAuthNotice').style.display = 'block';
+        document.getElementById('profileGuest').style.display = 'block';
+        document.getElementById('profileUser').style.display = 'none';
+      }
+    }
+    async function refreshFromCloud() {
+      if (hasCloud()) {
+        try {
+          const em = getEmailKey();
+          const [reqs, orders, wallets] = await Promise.all([
+            sbSelect('topup_requests', 'order=created_at.desc'),
+            sbSelect('game_orders', 'order=created_at.desc'),
+            sbSelect('wallets', em ? `email=eq.${encodeURIComponent(em)}` : '')
+          ]);
+          saveJson(KEY_REQ, reqs.map(r => ({ ...r, createdAt: new Date(r.created_at || Date.now()).toLocaleString() })));
+          saveJson(KEY_GAME_ORDERS, orders.map(o => ({ ...o, createdAt: new Date(o.created_at || Date.now()).toLocaleString() })));
+          if (em && wallets[0]) setBalance(wallets[0].balance);
+        } catch {}
+      }
+      renderHistory();
+      syncUI();
+    }
+    ['orderEmail','orderPass','orderPhone','orderNameInGame','orderUid','orderPassStd','orderZone'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateOrderPreview);
+    });
+    renderGames();
+    refreshFromCloud();
+    setInterval(refreshFromCloud, 8000);
+  </script>
+</body>
+</html>
