@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TINO.Shop Admin</title>
+  <style>
+    :root {
+      --bg:#090b10; --card:#131620; --card2:#1b2030;
+      --gold:#f5b700; --text:#f8fafc; --muted:#94a3b8;
+      --border:#262c3d; --ok:#22c55e; --warn:#fbbf24; --bad:#ef4444;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:960px; margin:0 auto; padding:16px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .brand { font-weight:900; font-size:20px; color:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, button { padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:#0d1018; color:var(--text); font-size:14px; }
+    button { cursor:pointer; font-weight:700; }
+    .btn-gold { background:var(--gold); color:#111; border:none; }
+    .btn-ok { background:rgba(34,197,94,.16); color:#4ade80; border-color:rgba(34,197,94,.4); }
+    .btn-bad { background:rgba(239,68,68,.16); color:#f87171; border-color:rgba(239,68,68,.4); }
+    .item { background:#0d1018; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; }
+    .b-pending { background:rgba(251,191,36,.18); color:var(--warn); }
+    .b-done { background:rgba(34,197,94,.18); color:#4ade80; }
+    .b-bad { background:rgba(239,68,68,.18); color:#f87171; }
+    .muted { color:var(--muted); font-size:12px; }
+    .alert-bar { background:rgba(245,183,0,.14); border:1px solid rgba(245,183,0,.5); color:var(--gold); padding:10px 14px; border-radius:12px; margin-bottom:12px; display:none; font-weight:700; }
+    pre.meta { margin:8px 0 0; padding:8px 10px; background:#090b10; border:1px solid var(--border); border-radius:8px; font-size:12px; white-space:pre-wrap; line-height:1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">TINO.Shop Admin</div>
+      <div class="row">
+        <button onclick="playBeep()">ທົດສອບສຽງ</button>
+        <button class="btn-gold" onclick="renderAll(true)">ໂຫຼດໃໝ່</button>
+        <a href="index.html" style="color:var(--gold);font-size:13px;font-weight:700;text-decoration:none;">ກັບໄປໜ้าร้าน</a>
+      </div>
+    </div>
+
+    <div id="gate" class="card">
+      <h3 style="margin:0 0 8px;">ໃສ່ PIN ແອດມິນ</h3>
+      <div class="row">
+        <input id="pinInput" type="password" placeholder="PIN (2026)" />
+        <button class="btn-gold" onclick="unlock()">ເຂົ້າໃຊ້ງານ</button>
+      </div>
+    </div>
+
+    <div id="panel" style="display:none;">
+      <div id="alertBar" class="alert-bar"></div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;">1. ຄຳຂໍເຕີມເງິນເຂົ້າເວັບ</h3>
+          <button onclick="clearHandled()">ລ້າງລາຍການທີ່ຈັດການແລ້ວ</button>
+        </div>
+        <div id="topupList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">2. ລາຍການອໍເດີເຕີມເກມ</h3>
+        <div id="orderList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">3. ຍອດກະເປົາລູກຄ້າ (localStorage)</h3>
+        <div id="walletList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '2026';
+    const KEY_REQ = 'tino_topup_requests_v1';
+    const KEY_GAME_ORDERS = 'tino_game_orders_v1';
+    const KEY_WALLET = 'tino_wallets_v1';
+    let lastPendingCount = 0;
+
+    function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } }
+    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
+    }
+
+    function unlock() {
+      if (document.getElementById('pinInput').value.trim() === ADMIN_PIN) {
+        sessionStorage.setItem('tino_admin_ok', '1');
+        document.getElementById('gate').style.display = 'none';
+        document.getElementById('panel').style.display = 'block';
+        renderAll(false);
+      } else {
+        alert('PIN ບໍ່ຖືກຕ້ອງ');
+      }
+    }
+
+    function badge(status) {
+      if (status === 'approved' || status === 'done') return '<span class="badge b-done">ສຳເລັດ</span>';
+      if (status === 'rejected' || status === 'refunded') return '<span class="badge b-bad">ຍົກເລີກ/ຄືນຍອດ</span>';
+      return '<span class="badge b-pending">ລໍຖ້າ</span>';
+    }
+
+    function approveTopup(id) {
+      const reqs = loadJson(KEY_REQ, []);
+      const r = reqs.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      r.status = 'approved';
+      r.handledAt = new Date().toLocaleString();
+      saveJson(KEY_REQ, reqs);
+
+      const wallets = loadJson(KEY_WALLET, {});
+      const em = (r.email || '').toLowerCase().trim();
+      if (em) {
+        wallets[em] = Number(wallets[em] || 0) + Number(r.amount || 0);
+        saveJson(KEY_WALLET, wallets);
+      }
+      renderAll(false);
+    }
+
+    function rejectTopup(id) {
+      const reqs = loadJson(KEY_REQ, []);
+      const r = reqs.find(x => x.id === id);
+      if (!r || r.status !== 'pending') return;
+      r.status = 'rejected';
+      r.handledAt = new Date().toLocaleString();
+      saveJson(KEY_REQ, reqs);
+      renderAll(false);
+    }
+
+    function completeOrder(code) {
+      const orders = loadJson(KEY_GAME_ORDERS, []);
+      const o = orders.find(x => x.code === code);
+      if (!o || o.status !== 'pending') return;
+      o.status = 'done';
+      o.handledAt = new Date().toLocaleString();
+      saveJson(KEY_GAME_ORDERS, orders);
+      renderAll(false);
+    }
+
+    function refundOrder(code) {
+      const orders = loadJson(KEY_GAME_ORDERS, []);
+      const o = orders.find(x => x.code === code);
+      if (!o || o.status !== 'pending') return;
+      o.status = 'refunded';
+      o.handledAt = new Date().toLocaleString();
+      saveJson(KEY_GAME_ORDERS, orders);
+
+      const wallets = loadJson(KEY_WALLET, {});
+      const em = (o.email || '').toLowerCase().trim();
+      if (em) {
+        wallets[em] = Number(wallets[em] || 0) + Number(o.price || 0);
+        saveJson(KEY_WALLET, wallets);
+      }
+      renderAll(false);
+    }
+
+    function clearHandled() {
+      saveJson(KEY_REQ, loadJson(KEY_REQ, []).filter(x => x.status === 'pending'));
+      saveJson(KEY_GAME_ORDERS, loadJson(KEY_GAME_ORDERS, []).filter(x => x.status === 'pending'));
+      renderAll(false);
+    }
+
+    function renderAll(withAlert) {
+      const reqs = loadJson(KEY_REQ, []);
+      const orders = loadJson(KEY_GAME_ORDERS, []);
+      const wallets = loadJson(KEY_WALLET, {});
+
+      const pendingCount =
+        reqs.filter(x => x.status === 'pending').length +
+        orders.filter(x => x.status === 'pending').length;
+
+      const bar = document.getElementById('alertBar');
+      if (pendingCount > 0) {
+        bar.style.display = 'block';
+        bar.textContent = `ມີລາຍການລໍຖ້າອະນຸມັດ ${pendingCount} ລາຍການ`;
+        if (withAlert || pendingCount > lastPendingCount) playBeep();
+      } else {
+        bar.style.display = 'none';
+      }
+      lastPendingCount = pendingCount;
+
+      document.getElementById('topupList').innerHTML = reqs.length ? reqs.map(r => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${r.id}</strong> • ${r.email || '-'} ${badge(r.status)}</div>
+            <strong style="color:var(--gold);">+${Number(r.amount || 0).toLocaleString()} ກີບ</strong>
+          </div>
+          <div class="muted" style="margin-top:4px;">${r.method || '-'} • ${r.note || '-'} • ${r.createdAt || ''}</div>
+          ${r.status === 'pending' ? `
+            <div class="row" style="margin-top:8px;">
+              <button class="btn-ok" onclick="approveTopup('${r.id}')">ອະນຸມັດ & ເຕີມຍອດ</button>
+              <button class="btn-bad" onclick="rejectTopup('${r.id}')">ປະຕິເສດ</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div class="muted">ຍັງບໍ່ມີຄຳຂໍເຕີມເງິນ</div>';
+
+      document.getElementById('orderList').innerHTML = orders.length ? orders.map(o => `
+        <div class="item">
+          <div class="row" style="justify-content:space-between;">
+            <div><strong>${o.code}</strong> • ${o.game} (${o.pack}) ${badge(o.status)}</div>
+            <strong style="color:var(--gold);">${Number(o.price || 0).toLocaleString()} ກີບ</strong>
+          </div>
+          <pre class="meta">ອີເມລລູກຄ້າ: ${o.email || '-'}
+ID / ຊື່ໃນເກມ: ${o.uid || '-'}
+ລະຫັດຜ່ານ: ${o.pass || '-'}
+Zone / WA: ${o.zone || '-'}
+ເວລາ: ${o.createdAt || '-'}</pre>
+          ${o.status === 'pending' ? `
+            <div class="row" style="margin-top:8px;">
+              <button class="btn-ok" onclick="completeOrder('${o.code}')">ສົ່ງເກມສຳເລັດ</button>
+              <button class="btn-bad" onclick="refundOrder('${o.code}')">ຍົກເລີກ & ຄືນຍອດ</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<div class="muted">ຍັງບໍ່ມີອໍເດີເກມ</div>';
+
+      const wKeys = Object.keys(wallets);
+      document.getElementById('walletList').innerHTML = wKeys.length
+        ? wKeys.map(k => `<div class="item"><strong>${k}</strong>: <span style="color:var(--gold);">${Number(wallets[k] || 0).toLocaleString()} ກີບ</span></div>`).join('')
+        : '<div class="muted">ຍັງບໍ່ມີຂໍ້ມູນກະເປົາ</div>';
+    }
+
+    if (sessionStorage.getItem('tino_admin_ok') === '1') {
+      document.getElementById('gate').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+      renderAll(false);
+    }
+  </script>
+</body>
+</html>
